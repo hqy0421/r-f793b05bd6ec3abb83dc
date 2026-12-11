@@ -110,9 +110,7 @@ export class Desk {
     this.lifecycle += 1;
     saveReadingPosition(this.volume.directory, this.window.first);
     this.notice = '阅读窗 ' + this.window.describe().title;
-    for (const entry of this.window.entries()) {
-      this.store.open(entry, '阅读窗');
-    }
+    this.store.openGroup(this.window.entries(), '阅读窗');
     this.repaint();
   }
 

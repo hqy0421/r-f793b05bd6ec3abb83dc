@@ -1,4 +1,6 @@
 
+import { consecutiveRuns } from '../delivery/coalesce.mjs';
+
 const allScopes = new Set(['window', 'following', 'comparison']);
 
 function nextEntries(desk) {
@@ -55,10 +57,26 @@ export function budgetFor(desk, scope, includeResident) {
   let rangeBytes = 0;
   let networkRequests = 0;
   if (desk.volume.kind === 'http') {
-    for (const item of items) {
-      if (includeResident || item.additional) {
+    if (scope === 'comparison') {
+      // The comparison action loads each selected page through the ordinary
+      // single-page reader, so its estimate stays per page.
+      for (const item of items) {
+        if (includeResident || item.additional) {
+          networkRequests += 1;
+          rangeBytes += desk.volume.line === 'whole' ? desk.volume.directory.size : item.entry.bytes;
+        }
+      }
+    } else {
+      // Reading windows coalesce every maximal run of consecutive pages that
+      // still needs delivery into one Range request spanning the pages and
+      // the gaps between them.
+      const fetchEntries = items
+        .filter((item) => includeResident || item.additional > 0)
+        .map((item) => item.entry);
+      const runs = consecutiveRuns(fetchEntries);
+      for (const run of runs) {
         networkRequests += 1;
-        rangeBytes += desk.volume.line === 'whole' ? desk.volume.directory.size : item.entry.bytes;
+        rangeBytes += desk.volume.line === 'whole' ? desk.volume.directory.size : run.spanBytes;
       }
     }
   }
