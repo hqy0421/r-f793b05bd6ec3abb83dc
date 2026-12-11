@@ -1,0 +1,155 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>RangeFolio · 北湾测绘交接台</title>
+  <link rel="stylesheet" href="/view/desk.css">
+  <script type="module" src="/view/app.mjs"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="mast-title">
+      <div class="mark" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div>
+        <p class="station-name">北湾测绘交接台</p>
+        <h1>RangeFolio</h1>
+      </div>
+    </div>
+    <p id="edition-summary" class="edition-summary">正在连接本地卷库</p>
+  </header>
+  <main class="desk-layout">
+    <aside class="control-stack">
+      <section class="panel catalog-panel" aria-labelledby="catalog-title">
+        <div class="panel-heading">
+          <h2 id="catalog-title">卷库与目录</h2>
+          <a id="download-volume" href="/download/spring.rfv">下载试验卷</a>
+        </div>
+        <div class="form-grid">
+          <label>版次 <select id="edition" aria-label="版次"></select></label>
+          <label>交付线路 <select id="line" aria-label="交付线路"></select></label>
+        </div>
+        <p id="line-detail" class="line-detail"></p>
+        <label class="file-label">打开本地卷
+          <input id="volume-file" type="file" accept=".rfv,application/octet-stream">
+        </label>
+        <form id="label-form" class="position-form">
+          <label for="label-input">查印刷图号</label>
+          <div class="inline-form">
+            <input id="label-input" placeholder="例如 E08" maxlength="32">
+            <button type="submit">查图</button>
+          </div>
+        </form>
+        <div id="label-matches" class="match-list"></div>
+        <div id="catalog" class="catalog-list" aria-label="页目录"></div>
+      </section>
+      <section class="panel query-panel" aria-labelledby="query-title">
+        <div class="panel-heading"><h2 id="query-title">正文检索</h2></div>
+        <form id="search-form" class="position-form">
+          <label for="search-input">在已读正文查找</label>
+          <div class="inline-form">
+            <input id="search-input" placeholder="例如 潮尺" maxlength="80">
+            <button type="submit">找正文</button>
+          </div>
+        </form>
+        <p id="search-summary" class="small"></p>
+        <ol id="search-results" class="search-results"></ol>
+      </section>
+    </aside>
+
+    <div class="work-stack">
+      <section class="panel reading-panel" aria-labelledby="reader-title">
+        <div class="panel-heading">
+          <div>
+            <h2 id="reader-title">阅读窗</h2>
+            <p id="window-title" class="small">等待卷库</p>
+          </div>
+          <div class="inline-form">
+            <button id="back" type="button">上一窗</button>
+            <button id="forward" type="button">下一窗</button>
+          </div>
+        </div>
+        <div class="reading-controls">
+          <form id="jump-form" class="inline-form">
+            <label for="ordinal">卷内位置</label>
+            <input type="number" id="ordinal" min="1" value="1" required>
+            <button id="jump" type="submit">跳读</button>
+          </form>
+          <label for="window-length">窗口页数
+            <select id="window-length">
+              <option value="1">1</option><option value="2">2</option>
+              <option value="3" selected>3</option><option value="4">4</option>
+              <option value="6">6</option><option value="8">8</option>
+            </select>
+          </label>
+          <label for="mode">图文方式
+            <select id="mode">
+              <option value="map">图文同读</option><option value="text">只看正文</option>
+            </select>
+          </label>
+          <button id="resume" type="button">接续阅读</button>
+        </div>
+        <div class="coverage">
+          <div><span class="stat-label">窗口交付</span><strong id="progress">—</strong></div>
+          <div><span class="stat-label">可用页范围</span><strong id="available">—</strong></div>
+          <button id="handoff-window" type="button">导出阅读窗</button>
+        </div>
+        <div id="coverage-detail"></div>
+        <p id="notice" class="notice" role="status">正在连接卷库…</p>
+        <div id="viewport" class="viewport" aria-label="阅读页" tabindex="0"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="inspection-title">
+        <div class="panel-heading">
+          <div>
+            <h2 id="inspection-title">图页对照</h2>
+            <p class="small">从目录选最多三张图，按卷内位置排对照。</p>
+          </div>
+          <div class="inline-form">
+            <button id="read-selection" type="button">读取对照页</button>
+            <button id="handoff-selection" type="button">导出对照单</button>
+          </div>
+        </div>
+        <div id="inspection" class="inspection"></div>
+        <div id="station-profile"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="ledger-title">
+        <div class="panel-heading">
+          <div>
+            <h2 id="ledger-title">本次交付记录</h2>
+            <p class="small">到字节按脚本实际收到的响应正文统计。</p>
+          </div>
+          <div class="inline-form">
+            <label for="trace-filter">范围</label>
+            <select id="trace-filter">
+              <option value="all">全部</option>
+              <option value="pages">卷页请求</option>
+              <option value="incomplete">未完成</option>
+            </select>
+            <button id="trace-download" type="button">下载请求明细</button>
+          </div>
+        </div>
+        <dl id="trace-totals" class="metrics"></dl>
+        <div id="trace-waterfall"></div>
+        <div id="byte-budget"></div>
+        <div class="table-scroll">
+          <table aria-label="交付请求">
+            <thead><tr>
+              <th>对象</th><th>用途／来源</th><th>请求范围</th><th>状态</th>
+              <th>到字节</th><th>首字节</th><th>耗时</th>
+            </tr></thead>
+            <tbody id="trace-rows"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="check-title">
+        <div class="panel-heading"><h2 id="check-title">交接单复核</h2></div>
+        <div id="handoff-check"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
